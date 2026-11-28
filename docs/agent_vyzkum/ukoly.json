@@ -58,7 +58,7 @@
    "popis": "N-32: 4 týdenní srovnání pořadí modelu raket GitHub × Claude (od 21. 11.)",
    "hotovo_kdyz": "4 soubory docs/provoz/srovnani_*.md s řádkem „Model raket před XTB“ s daty z obou stran a zápis výsledku k N-32",
    "stav": "OTEVRENO",
-   "poznamka": null,
+   "poznamka": "2026-11-28: 21. 11. otisk chyběl (běh #14 selhal); 28. 11. do 13:30 UTC týdenní běh GitHubu nezačal (otisk jen z denního běhu 27. 11., srovnání neplatné). Možná srovnání: 28. 11. (zítra), 5. 12., 12. 12. — 4 do termínu už nejdou.",
    "zdroj": "reporty/2026-11-15.md"
   },
   {

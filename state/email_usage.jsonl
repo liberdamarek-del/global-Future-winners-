@@ -339,3 +339,7 @@
 {"day": "2026-11-28", "first_at": "2026-11-28T10:21:56Z", "host": "www.sec.gov", "last_at": "2026-11-28T10:21:57Z", "purpose": "Form 4 SKYH (ruční kontrola signálu smart money STŘEDNÍ)", "requests": 2}
 {"day": "2026-11-28", "first_at": "2026-11-28T10:22:39Z", "host": "www.sec.gov", "last_at": "2026-11-28T10:22:39Z", "purpose": "OPKO 8-K 4. 11. 2026 (seznam souborů, ověření predikce rakety OPK)", "requests": 1}
 {"day": "2026-11-28", "first_at": "2026-11-28T10:22:44Z", "host": "www.sec.gov", "last_at": "2026-11-28T10:22:44Z", "purpose": "OPKO Ex. 99.1 4. 11. 2026 (výsledky 3Q, ověření predikce rakety OPK)", "requests": 1}
+{"day": "2026-11-28", "first_at": "2026-11-28T13:15:18Z", "host": "data.sec.gov", "last_at": "2026-11-28T13:15:22Z", "purpose": "podání firmy k velkému pohybu akcie (submissions)", "requests": 17}
+{"day": "2026-11-28", "first_at": "2026-11-28T13:16:36Z", "host": "www.sec.gov", "last_at": "2026-11-28T13:16:36Z", "purpose": "podání k velkému pohybu NFE (ruční ověření)", "requests": 1}
+{"day": "2026-11-28", "first_at": "2026-11-28T13:16:36Z", "host": "www.sec.gov", "last_at": "2026-11-28T13:16:36Z", "purpose": "podání k velkému pohybu OMH (ruční ověření)", "requests": 2}
+{"day": "2026-11-28", "first_at": "2026-11-28T13:16:36Z", "host": "www.sec.gov", "last_at": "2026-11-28T13:16:36Z", "purpose": "podání k velkému pohybu PLBL (ruční ověření)", "requests": 1}
