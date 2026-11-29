@@ -100,6 +100,30 @@ a zapíše `docs/provoz/srovnani_DEN.md`. O přepnutí do režimu `ostry` rozhod
   - Doporučení před přepnutím: zkontrolovat stabilitu výběru (opakovaný běh na mírně jiných datech; samostatný
     návrh).
   - O přepnutí do režimu `ostry` rozhoduje uživatel.
+- **Týdenní běh 28. 11.** (den dat 27. 11.; `docs/provoz/srovnani_2026-11-28.md`).
+  - GitHub běžel 16:23–18:11 UTC (běh 46164911532) s v0.17.28 a prošel celý, včetně otisku. Oprava v0.17.26 tedy
+    zabrala. Týdenní běh 21. 11. otisk nezapsal (běh #14 selhal).
+  - Shodné:
+    - vyhodnocení 296 = 296;
+    - karty 331 = 331;
+    - 6 měsíců 1,0 a 6 měsíců velké firmy 0,82;
+    - model 39 = 39.
+  - Rozdílné:
+    - predikce 149 × 143;
+    - 14 dní 0,25, 1 měsíc 0,05, rakety na webu 0,05;
+    - **model raket vybral na validaci jiné řazení**: GitHub `raketa` (klíč 0,153), Claude `vydrzi_asym` (0,150).
+      Překryv TOP 10 kandidátů N-32 je proto 0,0.
+  - Vstupy:
+    - ke stažení 13 093 × 13 120 symbolů;
+    - chyb Yahoo 169 × 259;
+    - firem s historií 12 329 × 12 293 (obě 61 zemí);
+    - titulků 726 × 594;
+    - GitHub stáhl znovu 24 čtvrtletních indexů SEC (nová sada formulářů z v0.17.27), Claude 1.
+  - E-mail: GitHub 131× (secret), Claude 64×.
+  - Úsudek:
+    - Volba řazení raket se mezi stroji i mezi týdny mění šumem: klíče vítězů se liší o méně než 0,02. Proto návrh
+      N-46 (hystereze volby).
+    - Žebříčky 14 dní a 1 měsíc jsou citlivé, protože horní pásmo kalibrace má stejnou pravděpodobnost (N-38).
 - **Týdenní běh 14. 11.** (den dat 13. 11.; `docs/provoz/srovnani_2026-11-14.md`). GitHub běžel až 15:19 UTC,
   sloty 7:41, 8:41 a 12:41 UTC se nespustily nebo se zpozdily:
   - Shodné: 14 dní (1,0), 6 měsíců velké firmy (1,0), vyhodnocení 209 = 209, karty 281 = 281. Model raket vybral
