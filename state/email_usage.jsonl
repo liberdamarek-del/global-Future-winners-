@@ -351,3 +351,6 @@
 {"day": "2026-11-30", "first_at": "2026-11-30T13:23:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:01Z", "purpose": "text podání ke korporátní akci AMPG (N-27)", "requests": 2}
 {"day": "2026-11-30", "first_at": "2026-11-30T13:23:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:01Z", "purpose": "text podání ke korporátní akci AREC (N-27)", "requests": 2}
 {"day": "2026-11-30", "first_at": "2026-11-30T13:23:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:02Z", "purpose": "text podání ke korporátní akci GDRX (N-27)", "requests": 2}
+{"day": "2026-11-30", "first_at": "2026-11-30T21:54:00Z", "host": "data.sec.gov", "last_at": "2026-11-30T21:54:00Z", "purpose": "podání Sol-Gel (ověření výsledku fáze 3, predikce rakety SLGL)", "requests": 1}
+{"day": "2026-11-30", "first_at": "2026-11-30T21:54:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T21:54:06Z", "purpose": "podání Sol-Gel 6-K 30. 11. (seznam souborů)", "requests": 1}
+{"day": "2026-11-30", "first_at": "2026-11-30T21:54:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T21:54:06Z", "purpose": "podání Sol-Gel 6-K 30. 11. (výsledek fáze 3)", "requests": 1}
