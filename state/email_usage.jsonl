@@ -343,3 +343,11 @@
 {"day": "2026-11-28", "first_at": "2026-11-28T13:16:36Z", "host": "www.sec.gov", "last_at": "2026-11-28T13:16:36Z", "purpose": "podání k velkému pohybu NFE (ruční ověření)", "requests": 1}
 {"day": "2026-11-28", "first_at": "2026-11-28T13:16:36Z", "host": "www.sec.gov", "last_at": "2026-11-28T13:16:36Z", "purpose": "podání k velkému pohybu OMH (ruční ověření)", "requests": 2}
 {"day": "2026-11-28", "first_at": "2026-11-28T13:16:36Z", "host": "www.sec.gov", "last_at": "2026-11-28T13:16:36Z", "purpose": "podání k velkému pohybu PLBL (ruční ověření)", "requests": 1}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:20:35Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:20:35Z", "purpose": "Form 25-NSE AMPG (struktura XML pro N-27)", "requests": 1}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:23:05Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:00Z", "purpose": "text podání ke korporátní akci NCPL (N-27)", "requests": 2}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:23:05Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:00Z", "purpose": "text podání ke korporátní akci EVEX (N-27)", "requests": 2}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:23:05Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:00Z", "purpose": "text podání ke korporátní akci NANO (N-27)", "requests": 2}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:23:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:01Z", "purpose": "text podání ke korporátní akci GLND (N-27)", "requests": 2}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:23:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:01Z", "purpose": "text podání ke korporátní akci AMPG (N-27)", "requests": 2}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:23:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:01Z", "purpose": "text podání ke korporátní akci AREC (N-27)", "requests": 2}
+{"day": "2026-11-30", "first_at": "2026-11-30T13:23:06Z", "host": "www.sec.gov", "last_at": "2026-11-30T13:24:02Z", "purpose": "text podání ke korporátní akci GDRX (N-27)", "requests": 2}

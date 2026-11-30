@@ -4,6 +4,34 @@ Formát: Datum · Verze · Soubor/modul · Změna · Důvod · Test · Výsledek
 
 ---
 
+## 2026-11-30 · v0.17.29 — N-27 ve stínu: text formuláře 25 a 8-K 3.01 u příznaků korporátní akce (experiment týdne)
+
+Důvod: N-23 pozastavuje každý pohyb s formulářem 25 nebo 8-K 3.01 v okně. Živě od 10. 11. bylo správně jen 1 ze 7
+příznaků (AREC): upozornění burzy (NCPL, GLND, GDRX), stažení warrantů a práv (EVEX, AMPG) a spojení se SPAC (NANO).
+
+- Migrace 0014 (schema v14): tabulka `corp_action_checks` (jen přidávání). Do `state/` se exportuje.
+- `discovery/moves.py`:
+  - `classify_form25`: třída cenného papíru z `<descriptionClassSecurity>` → JINA_TRIDA, KMENOVA nebo NEJASNE.
+  - `classify_8k301`: oddíl Item 3.01 → VYRAZENI (Form 25, převod kotace, ukončení obchodování, dokončení fúze),
+    UPOZORNENI (deficiency, minimum bid, regain compliance) nebo NEJASNE.
+  - Klíčová slova jsou z návrhu N-27 (10. 11.).
+  - `check_corporate_actions` stáhne text podání přes `contact.http_get` (e-mail evidován, nejvýš 6 dotazů za běh).
+  - `n27_shadow` dá souhrn.
+  - Přepínače `N27_SHADOW = True` a `N27_ACTIVE = False`: statistiky se nemění, dokud se N-27 nevyhodnotí.
+  - Platí poslední kontrola každého podání.
+- `cli rakety`: řádek „Text příznaků (N-27, stín)“, v deníku běhů `n27_dotazu`.
+- Chyba první verze (opravena týž den): úřední název bodu 3.01 obsahuje „Transfer of Listing“, takže první klasifikace
+  označila všechna upozornění jako VYRAZENI. Název se teď před čtením odstraní. Záznamy #1–#7 nahrazují novější
+  kontroly #8–#14 (nemažou se).
+- Popisně na 7 živých příznacích N-23 (vyhodnocení se z nich nedělá, vzory slov jsou z návrhu):
+  - N-27 by uvolnilo 5 příznaků (NCPL, EVEX, GLND, AMPG, GDRX), všech 5 falešných;
+  - pozastavilo by 2: AREC (správně, vyřazení z burzy 30. 11.) a NANO (falešně, spojení se SPAC).
+- Kritérium (předem v N-27): na nových příznacích od 30. 11. za 4 týdny záchyt všech chyb dat a přesnost ≥ 50 %, nejméně
+  5 příznaků. Jinak se prodlouží o 4 týdny.
+- Test: `test_n27_reads_class_of_security_and_item_301_text`, `test_n27_shadow_stores_verdicts_without_changing_stats`.
+
+---
+
 ## 2026-11-28 · v0.17.28 — Kauzální radar: scénář „narušení nabídky“ jen se dvěma příběhy u výrobců a bez opačného pohybu ceny; ověření výrobci mědi (USGS)
 
 Důvod: 27. 11. karta „zlato ↑“ (stav PŘÍLEŽITOST, zlato → těžaři NEM, AEM, B; v centru AEM RIZIKO → PŘÍLEŽITOST)

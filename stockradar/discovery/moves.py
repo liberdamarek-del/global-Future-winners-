@@ -15,6 +15,7 @@ Pořadí důvěry příčiny: ruční OVĚŘENO (rocket_causes) > SEC (typ podá
 import bisect
 import json
 import math
+import re
 import statistics
 from collections import Counter
 from datetime import date, timedelta
@@ -269,16 +270,147 @@ def corporate_action(filings: list[dict]) -> list[str]:
 
 def paused_moves(conn) -> set[int]:
     """Pohyby s podezřením na korporátní akci, které ještě nikdo ručně neověřil jako skutečný pohyb (příčina ≠ CHYBA_DAT);
-    pohyby už zapsané jako CHYBA_DAT sem nepatří."""
+    pohyby už zapsané jako CHYBA_DAT sem nepatří. S N27_ACTIVE pozastaví jen pohyby, které text podání označí."""
     if not FLAG_CORP_ACTIONS:
         return set()
     suspect = {r[0] for r in conn.execute("SELECT event_id, filings_json FROM move_sec WHERE status = 'OK'")
                if corporate_action(json.loads(r[1]))}
+    if N27_ACTIVE:
+        verdicts = corp_action_verdicts(conn)
+        suspect = {e for e in suspect if verdicts.get(e, True)}          # bez kontroly textu zůstává pozastaveno
     cleared = {r[0] for r in conn.execute(
         "SELECT event_id FROM rocket_causes c WHERE status = 'OVĚŘENO' AND cause_code != 'CHYBA_DAT'"
         " AND id = (SELECT MAX(id) FROM rocket_causes WHERE event_id = c.event_id)")}
     errors = {r[0] for r in conn.execute("SELECT event_id FROM rocket_causes WHERE cause_code = 'CHYBA_DAT'")}
     return suspect - cleared - errors                 # chyby dat jsou ze statistik venku tak jako tak
+
+
+# ------------------------------------------------------------------ N-27: text formuláře 25 a 8-K 3.01 (v0.17.29, experiment)
+# Živě od 10. 11. bylo z 7 příznaků N-23 správně jen 1: upozornění burzy (NCPL, GDRX), warranty a práva (EVEX, AMPG),
+# spojení se SPAC (NANO). Pravidla jsou z návrhu N-27 (10. 11.), předem dané; vyhodnocení jen na nových příznacích
+# (od N27_START, 4 týdny, kritérium: přesnost ≥ 50 % a záchyt všech chyb dat, nejméně 5 příznaků).
+N27_SHADOW = True                 # ukládat klasifikaci textu k příznakům N-23 (stín, statistiky beze změny)
+N27_ACTIVE = False                # True = pozastavit jen pohyby, které text označí (zavedení až po vyhodnocení)
+N27_START = "2026-11-30"
+N27_LIMIT = 6                     # nejvýš tolik dotazů na SEC za běh (e-mail se eviduje)
+N27_PAUSE = {"KMENOVA", "VYRAZENI", "NEJASNE", "CHYBA"}
+OTHER_CLASS = re.compile(r"\b(warrants?|rights?|units?|notes?|debentures?|bonds?|preferred|preference)\b", re.I)
+COMMON_CLASS = re.compile(r"\b(common|ordinary|american depositary|ads|shares of beneficial interest|class [a-c] shares?)\b", re.I)
+DELIST_301 = re.compile(r"form 25|transfer (?:of )?(?:the |its )?listing|ceased? trading|"
+                        r"(?:consummat|complet)\w* (?:of )?(?:the )?(?:merger|business combination)", re.I)
+NOTICE_301 = re.compile(r"deficienc|minimum bid|regain compliance|warning letter|not in compliance|non-?compliance", re.I)
+# Úřední název bodu 3.01 sám obsahuje „Transfer of Listing“ — před čtením se odstraní (chyba první verze 30. 11.).
+ITEM_301_TITLE = re.compile(r"notice\s+of\s+delisting\s+or\s+failure\s+to\s+satisfy\s+a\s+continued\s+listing\s+rule\s+or"
+                            r"\s+standard\s*[;,]?\s*(?:transfer\s+of\s+listing\.?)?", re.I)
+
+
+def _plain(raw: str) -> str:
+    import html as _html
+    t = re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
+    return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
+
+
+def _quote(text: str, m) -> str:
+    return text[max(0, m.start() - 80):m.end() + 80].strip()
+
+
+def classify_form25(xml: str) -> dict:
+    """Formulář 25 / 25-NSE: třída cenného papíru z <descriptionClassSecurity>. Jiná třída (warrant, právo, jednotka,
+    dluhopis, prioritní akcie) → nepozastavit; kmenová akcie / ADS → pozastavit; nečitelné → pozastavit (opatrně)."""
+    m = re.search(r"<descriptionClassSecurity>(.*?)</descriptionClassSecurity>", xml or "", re.S | re.I)
+    desc = _plain(m.group(1)) if m else ""
+    if not desc:
+        return {"verdikt": "NEJASNE", "duvod": "třída cenného papíru ve formuláři chybí", "citace": None}
+    if OTHER_CLASS.search(desc):
+        return {"verdikt": "JINA_TRIDA", "duvod": "stahuje se jiná třída než kmenová akcie", "citace": desc[:200]}
+    if COMMON_CLASS.search(desc):
+        return {"verdikt": "KMENOVA", "duvod": "stahuje se kmenová akcie / ADS", "citace": desc[:200]}
+    return {"verdikt": "NEJASNE", "duvod": "třídu nejde zařadit", "citace": desc[:200]}
+
+
+def classify_8k301(raw: str) -> dict:
+    """8-K s bodem 3.01: čte se oddíl Item 3.01 (jinak celý text). Stažení z burzy, převod kotace nebo dokončení
+    fúze → pozastavit; jen upozornění burzy (deficiency, minimum bid, regain compliance) → nepozastavit."""
+    text = _plain(raw or "")
+    sec = re.search(r"item\s*3\.01(.*?)(?=item\s*\d\.\d\d|$)", text, re.I | re.S)
+    part = sec.group(1) if sec and len(sec.group(1)) > 40 else text
+    part = ITEM_301_TITLE.sub(" ", part)
+    d, n = DELIST_301.search(part), NOTICE_301.search(part)
+    if d:
+        return {"verdikt": "VYRAZENI", "duvod": "stažení z burzy, převod kotace nebo dokončení fúze", "citace": _quote(part, d)}
+    if n:
+        return {"verdikt": "UPOZORNENI", "duvod": "upozornění burzy na nesplněné podmínky, akcie dál obchodovaná",
+                "citace": _quote(part, n)}
+    return {"verdikt": "NEJASNE", "duvod": "text bodu 3.01 nejde zařadit", "citace": part[:200] or None}
+
+
+def _raw_url(url: str) -> str:
+    """Formulář 25-NSE má v seznamu podání odkaz na zobrazení přes XSL; surové XML je o adresář výš."""
+    return re.sub(r"/xsl[^/]+/", "/", url)
+
+
+def corp_action_verdicts(conn) -> dict[int, bool]:
+    """Pohyb → pozastavit podle N-27 (aspoň jedno podání v okně s verdiktem z N27_PAUSE); jen pohyby s kontrolou.
+    Platí poslední kontrola každého podání (záznamy se nemažou, oprava = nová kontrola)."""
+    last: dict[tuple, bool] = {}
+    for r in conn.execute("SELECT event_id, url, pozastavit FROM corp_action_checks ORDER BY id"):
+        last[(r[0], r[1])] = bool(r[2])
+    out: dict[int, bool] = {}
+    for (event_id, _), pause in last.items():
+        out[event_id] = out.get(event_id, False) or pause
+    return out
+
+
+def check_corporate_actions(conn, *, since: str = N27_START, fetch=None, limit: int = N27_LIMIT, recheck: bool = False,
+                            log=print) -> dict:
+    """N-27 (stín): u příznaků N-23 od `since` bez kontroly přečte text formuláře 25 / 8-K 3.01 (contact.http_get,
+    e-mail evidován) a uloží verdikt. Statistiky se nemění, dokud je N27_ACTIVE = False."""
+    if not (FLAG_CORP_ACTIONS and N27_SHADOW):
+        return {"stav": "VYPNUTO"}
+    if fetch is None:
+        from stockradar import contact
+        fetch = lambda url, sym: contact.http_get(url, f"text podání ke korporátní akci {sym} (N-27)").decode("utf-8", "ignore")
+    done = set() if recheck else {r[0] for r in conn.execute("SELECT DISTINCT event_id FROM corp_action_checks")}
+    rows = conn.execute("SELECT s.event_id, s.filings_json, e.symbol FROM move_sec s JOIN rocket_events e ON e.id = s.event_id"
+                        " WHERE s.status = 'OK' AND e.detected_on >= ? ORDER BY s.event_id", (since,)).fetchall()
+    out = {"stav": "OK", "zkontrolovano": 0, "dotazu": 0, "chyb": 0, "zbyva": 0}
+    for event_id, filings_json, symbol in rows:
+        filings = [f for f in json.loads(filings_json) if corporate_action([f])]
+        if not filings or event_id in done:
+            continue
+        if out["dotazu"] + len(filings) > limit:
+            out["zbyva"] += 1
+            continue
+        for f in filings:
+            form = (f.get("form") or "").upper()
+            url = _raw_url(f["url"]) if form in CORP_ACTION_FORMS else f["url"]
+            out["dotazu"] += 1
+            try:
+                raw = fetch(url, symbol)
+                res = classify_form25(raw) if form in CORP_ACTION_FORMS else classify_8k301(raw)
+            except Exception as e:  # noqa: BLE001 — výpadek SEC nezastaví deník; bez textu se pozastavuje dál
+                out["chyb"] += 1
+                res = {"verdikt": "CHYBA", "duvod": f"text nedostupný: {str(e)[:100]}", "citace": None}
+            with conn:
+                conn.execute("INSERT INTO corp_action_checks (event_id, form, url, verdikt, pozastavit, duvod, citace,"
+                             " recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                             (event_id, "8-K 3.01" if form.startswith("8-K") else form, url, res["verdikt"],
+                              int(res["verdikt"] in N27_PAUSE), res["duvod"], res["citace"], to_iso(utcnow())))
+            log(f"N-27 {symbol} #{event_id} {form}: {res['verdikt']} — {res['duvod']}")
+        out["zkontrolovano"] += 1
+    return out
+
+
+def n27_shadow(conn, *, since: str = N27_START) -> dict:
+    """Souhrn stínu N-27 za příznaky od `since`: kolik by zůstalo pozastaveno a kolik by se uvolnilo."""
+    verdicts = corp_action_verdicts(conn)
+    ids = [r[0] for r in conn.execute("SELECT s.event_id, s.filings_json FROM move_sec s JOIN rocket_events e"
+                                      " ON e.id = s.event_id WHERE s.status = 'OK' AND e.detected_on >= ?", (since,))
+           if corporate_action(json.loads(r[1]))]
+    checked = [e for e in ids if e in verdicts]
+    return {"od": since, "priznaku": len(ids), "zkontrolovano": len(checked),
+            "pozastavilo_by": sum(1 for e in checked if verdicts[e]), "uvolnilo_by": sum(1 for e in checked if not verdicts[e]),
+            "aktivni": N27_ACTIVE}
 
 
 def payout_explains(drop: float, prev_close: float, day: str, events: dict) -> str | None:

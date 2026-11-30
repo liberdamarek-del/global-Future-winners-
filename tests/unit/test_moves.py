@@ -390,3 +390,62 @@ def test_paused_moves_leave_stats_until_verified_and_payouts_become_data_errors(
         assert M.paused_moves(conn) == set() and M.check_payouts(conn, today=end, fetch=fetch)["stav"] == "VYPNUTO"
     finally:
         M.FLAG_CORP_ACTIONS = True
+
+
+def test_n27_reads_class_of_security_and_item_301_text():
+    """N-27: z 7 živých příznaků N-23 byly falešné warranty / práva (EVEX, AMPG) a upozornění burzy (NCPL, GDRX)."""
+    f25 = lambda d: f"<notificationOfRemoval><descriptionClassSecurity>{d}</descriptionClassSecurity></notificationOfRemoval>"
+    assert M.classify_form25(f25("Series B Right"))["verdikt"] == "JINA_TRIDA"                      # AMPG 19. 11.
+    assert M.classify_form25(f25("Warrants, each exercisable for one share of Common Stock"))["verdikt"] == "JINA_TRIDA"
+    assert M.classify_form25(f25("Common Stock, par value $0.0001"))["verdikt"] == "KMENOVA"
+    assert M.classify_form25(f25("American Depositary Shares"))["verdikt"] == "KMENOVA"
+    assert M.classify_form25("<notificationOfRemoval></notificationOfRemoval>")["verdikt"] == "NEJASNE"
+    notice = ("<p>Item 3.01 Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard.</p><p>On November 17,"
+              " the Company received a deficiency letter from Nasdaq stating that it is not in compliance with Listing Rule"
+              " 5250(c)(1). The Company has 60 days to submit a plan to regain compliance.</p><p>Item 9.01 Exhibits</p>")
+    assert M.classify_8k301(notice)["verdikt"] == "UPOZORNENI"                                       # NCPL, GDRX
+    merger = ("Item 3.01 ... In connection with the consummation of the Merger, the Company notified Nasdaq and requested"
+              " that Nasdaq file with the SEC a notification of removal from listing on Form 25. Item 5.01 Changes in Control")
+    assert M.classify_8k301(merger)["verdikt"] == "VYRAZENI"                                         # SUPN
+    assert M.classify_8k301("Item 3.01 The Company intends to transfer the listing of its common stock to NYSE American."
+                            " Item 9.01")["verdikt"] == "VYRAZENI"
+    assert M.classify_8k301("Item 3.01 Something unusual happened with the listing venue.")["verdikt"] == "NEJASNE"
+    titled = ("<p>Item 3.01 Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of"
+              " Listing.</p><p>Nasdaq granted an extension to regain compliance with Listing Rule 5250(c)(1).</p><p>Item 9.01</p>")
+    assert M.classify_8k301(titled)["verdikt"] == "UPOZORNENI"                                       # název bodu se nečte
+    assert M._raw_url("https://www.sec.gov/Archives/edgar/data/1/000135445726001096/xslF25X02/primary_doc.xml") \
+        == "https://www.sec.gov/Archives/edgar/data/1/000135445726001096/primary_doc.xml"
+
+
+def test_n27_shadow_stores_verdicts_without_changing_stats(conn, monkeypatch):
+    end = date(2026, 11, 30)
+    new = D.record_new(conn, [dict(_found(s, -1, end), symbol=s) for s in ("WRT", "NOTE", "CMN")], today=end, log=QUIET)
+    ids = {r["symbol"]: r["id"] for r in new}
+    filings = {"WRT": [{"form": "25-NSE", "items": "", "datum": "2026-11-27", "url": "https://s/1/xslF25X02/primary_doc.xml"}],
+               "NOTE": [{"form": "8-K", "items": "3.01,9.01", "datum": "2026-11-27", "url": "https://s/2/n.htm"}],
+               "CMN": [{"form": "25-NSE", "items": "", "datum": "2026-11-27", "url": "https://s/3/xslF25X02/primary_doc.xml"}]}
+    for sym, fl in filings.items():
+        with conn:
+            conn.execute("INSERT INTO move_sec (event_id, cik, status, filings_json, checked_at) VALUES (?, 1, 'OK', ?, 'x')",
+                         (ids[sym], json.dumps(fl)))
+    texts = {"https://s/1/primary_doc.xml": "<descriptionClassSecurity>Warrants</descriptionClassSecurity>",
+             "https://s/2/n.htm": "Item 3.01 deficiency letter; minimum bid price. Item 9.01",
+             "https://s/3/primary_doc.xml": "<descriptionClassSecurity>Common Stock</descriptionClassSecurity>"}
+    seen = []
+    fetch = lambda url, sym: seen.append(url) or texts[url]
+    before = M.paused_moves(conn)
+    assert before == set(ids.values())
+    res = M.check_corporate_actions(conn, since="2026-11-30", fetch=fetch, log=QUIET)
+    assert res["zkontrolovano"] == 3 and res["dotazu"] == 3 and "https://s/1/primary_doc.xml" in seen   # surové XML
+    assert M.paused_moves(conn) == before                                                             # stín: beze změny
+    sh = M.n27_shadow(conn, since="2026-11-30")
+    assert sh["pozastavilo_by"] == 1 and sh["uvolnilo_by"] == 2 and not sh["aktivni"]
+    assert M.check_corporate_actions(conn, since="2026-11-30", fetch=fetch, log=QUIET)["dotazu"] == 0  # bez opakování
+    monkeypatch.setattr(M, "N27_ACTIVE", True)
+    assert M.paused_moves(conn) == {ids["CMN"]}                                                       # po zavedení
+    texts["https://s/2/n.htm"] = "Item 3.01 The Company will transfer the listing of its common stock. Item 9.01"
+    M.check_corporate_actions(conn, since="2026-11-30", fetch=fetch, recheck=True, log=QUIET)          # oprava = nový záznam
+    assert M.paused_moves(conn) == {ids["CMN"], ids["NOTE"]}                                          # platí poslední kontrola
+    with pytest.raises(sqlite3.DatabaseError):
+        with conn:
+            conn.execute("DELETE FROM corp_action_checks")

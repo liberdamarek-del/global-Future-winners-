@@ -180,6 +180,16 @@
    "stav": "OTEVRENO",
    "poznamka": null,
    "zdroj": "reporty/2026-11-24.md"
+  },
+  {
+   "id": "U-19",
+   "zadano": "2026-11-30",
+   "termin": "2026-12-28",
+   "popis": "N-27 (stín od 30. 11.): ručně ověřit nové příznaky korporátní akce a vyhodnotit podle předem daného kritéria (záchyt všech chyb dat, přesnost ≥ 50 %, nejméně 5 příznaků; jinak prodloužit o 4 týdny); rozhodnout o N27_ACTIVE",
+   "hotovo_kdyz": "řádek N-27 v navrhy.jsonl se stavem ZAVEDENO / ZAMITNUTO / prodlouženo a čísly přesnosti a záchytu",
+   "stav": "OTEVRENO",
+   "poznamka": null,
+   "zdroj": "reporty/2026-11-30.md"
   }
  ]
 }

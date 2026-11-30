@@ -27,6 +27,7 @@ TABLES = (
     "rocket_events",
     "rocket_causes",
     "move_sec",
+    "corp_action_checks",
     "move_outcomes",
     "move_studies",
     "market_days",
