@@ -208,6 +208,49 @@ SPARK_MIN_GAP = 2         # zapnout až při ≥ 2 obchodních dnech bez platné
 SPARK_MATCH = 0.95        # záložní snímek musí sedět na závěry z Yahoo chart u ≥ 95 % porovnaných firem
 SPARK_PAUSE = 0.3         # s mezi dotazy (~330 dotazů ≈ 2–3 min)
 SPLIT_JUMP = 2.9
+JUMP_REFRESH_LIMIT = 30   # nejvýš tolik dotazů Yahoo chart za běh (bez e-mailu)
+
+
+def refresh_big_jumps(cache_conn, *, fetch=None, limit: int = JUMP_REFRESH_LIMIT, pause: float = 0.3, log=print) -> dict:
+    """v0.17.30: záložní snímek (N-25) nemá objem, a tak se skok ≥ 2,9× za den vynechával jako možný neupravený split —
+    30. 11. 2026 tak deník minul skutečnou raketu SLGL (+254 %, výsledky fáze 3). U takových symbolů se stáhne měsíc
+    denních cen z Yahoo chart a NOVÉ dny (po konci uložené řady) se k řadě připojí i s objemem. Rozhodnutí split ×
+    raketa pak udělá `unadjusted_split` podle skutečného objemu; nesoulad Yahoo × snímek za týž den hlídá merge_series."""
+    import time
+    from stockradar.sources import yahoo
+    fetch = fetch or (lambda sym: yahoo.fetch_chart(sym, "1mo"))
+    cache_conn.executescript(SNAP_SCHEMA)
+    last = cache_conn.execute("SELECT MAX(day) FROM nasdaq_snap").fetchone()[0]
+    out = {"stav": "OK", "skoku": 0, "doplneno": 0, "chyb": 0, "zbyva": 0}
+    if not last:
+        return {**out, "stav": "BEZ SNÍMKU"}
+    rows = cache_conn.execute("SELECT symbol, close FROM nasdaq_snap WHERE day = ? AND volume IS NULL", (last,)).fetchall()
+    for sym, close in rows:
+        bars = dcache.load_series(cache_conn, sym)
+        if bars is None or not bars.closes or bars.closes[-1] <= 0 or not close or close / bars.closes[-1] < SPLIT_JUMP:
+            continue
+        out["skoku"] += 1
+        if out["doplneno"] + out["chyb"] >= limit:
+            out["zbyva"] += 1
+            continue
+        try:
+            q = fetch(sym)
+        except Exception as e:  # noqa: BLE001 — výpadek zdroje: symbol zůstane vynechaný jako dřív
+            out["chyb"] += 1
+            log(f"Skok {sym}: Yahoo chart selhal ({str(e)[:60]})")
+            continue
+        end = bars.days[-1]
+        new = [(d, c, v) for d, c, v in q.bars if date.fromisoformat(d).toordinal() > end and c]
+        if not new:
+            continue
+        old = [(date.fromordinal(d).isoformat(), c, v) for d, c, v in zip(bars.days, bars.closes, bars.volumes)]
+        dcache.store_series(cache_conn, sym, bars.currency, old + new, source="Yahoo Finance chart API (doplnění skoku)",
+                            fetched_at=to_iso(utcnow()))
+        out["doplneno"] += 1
+        log(f"Skok {sym} {bars.closes[-1]:.4g} → {close:.4g}: doplněno {len(new)} dní z Yahoo i s objemem")
+        if pause:
+            time.sleep(pause)
+    return out
 
 
 def fallback_snapshot(cache_conn, reference: dict, *, now: datetime | None = None, fetch=None, pause: float = SPARK_PAUSE,

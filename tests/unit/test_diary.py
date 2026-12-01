@@ -247,3 +247,34 @@ def test_fallback_days_counts_days_without_volume():
     c.executemany("INSERT INTO nasdaq_snap VALUES (?, ?, 1, 1, NULL, NULL, NULL, 'x')",
                   [(d, f"S{i}") for d in ("2026-11-09", "2026-11-10") for i in range(3)])
     assert D.fallback_days(c, today=date(2026, 11, 14)) == 2
+
+
+def test_big_jump_from_backup_snapshot_gets_volume_from_yahoo_then_split_check_decides():
+    """30. 11. 2026: záložní snímek bez objemu → SLGL (+254 %, fáze 3) vynechán jako možný split. Nově se objem doplní
+    z Yahoo chart; skutečná raketa projde, neupravený zpětný split (nízký objem po skoku) ne."""
+    from types import SimpleNamespace
+    from stockradar.discovery import cache as dcache
+    cc = sqlite3.connect(":memory:")
+    cc.row_factory = sqlite3.Row
+    cc.executescript(dcache.SCHEMA)
+    cc.executescript(D.SNAP_SCHEMA)
+    days = [date(2026, 10, 1).toordinal() + i for i in range(60) if date.fromordinal(date(2026, 10, 1).toordinal() + i).weekday() < 5]
+    hist = [(date.fromordinal(d).isoformat(), 50.0 + (i % 3) * 0.5, 50_000.0) for i, d in enumerate(days)]
+    last = days[-1]
+    nxt = last + (3 if date.fromordinal(last).weekday() == 4 else 1)
+    for sym in ("REAL", "SPLT", "CALM"):
+        dcache.store_series(cc, sym, "USD", hist, source="test", fetched_at="2026-11-28T00:00:00Z")
+    for sym, close in (("REAL", 180.0), ("SPLT", 175.0), ("CALM", 51.0)):
+        cc.execute("INSERT INTO nasdaq_snap (day, symbol, close, prev_close, volume, mcap, name, fetched_at)"
+                   " VALUES (?, ?, ?, NULL, NULL, 1e8, ?, 'x')", (date.fromordinal(nxt).isoformat(), sym, close, sym))
+    calls = []
+
+    def fetch(sym):
+        calls.append(sym)
+        vol = 2_000_000.0 if sym == "REAL" else 5_000.0                  # SPLT: po skoku se obchoduje málo kusů
+        return SimpleNamespace(bars=hist[-5:] + [(date.fromordinal(nxt).isoformat(), 180.0 if sym == "REAL" else 175.0, vol)])
+    res = D.refresh_big_jumps(cc, fetch=fetch, pause=0, log=lambda m: None)
+    assert res["skoku"] == 2 and res["doplneno"] == 2 and sorted(calls) == ["REAL", "SPLT"]      # CALM bez skoku
+    assert dcache.load_series(cc, "REAL").volumes[-1] == 2_000_000.0 and len(dcache.load_series(cc, "REAL").days) == len(days) + 1
+    found, stats = D.scan(cc)
+    assert [r["symbol"] for r in found if r["smer"] > 0] == ["REAL"] and stats["split_nebo_chyba"] >= 1

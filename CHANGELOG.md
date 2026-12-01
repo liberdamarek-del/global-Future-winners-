@@ -4,6 +4,26 @@ Formát: Datum · Verze · Soubor/modul · Změna · Důvod · Test · Výsledek
 
 ---
 
+## 2026-12-01 · v0.17.30 — Deník: skok ≥ 2,9× ze záložního snímku dostane objem z Yahoo (SLGL +254 % se ztrácel)
+
+Důvod: 30. 11. byl snímek trhu jen ze zálohy Yahoo spark (screener Nasdaq 403) a záloha nemá objem obchodů. Pojistka
+proti neupraveným zpětným splitům proto vynechala každý skok ≥ 2,9× za den. Tak deník minul největší skutečnou raketu
+dne: Sol-Gel (SLGL) 54,78 → 193,84 USD (+254 %, fáze 3 splnila primární cíl, 6-K 30. 11.). Ze stejného důvodu se
+vynechalo dalších 9 skoků (BFRG, CHAI, GDHG, LAB, MTEN, NIVF, SNTI, VBIO, WHLR, poměry 3× až 89×).
+
+- `discovery/diary.refresh_big_jumps`: u symbolů posledního záložního snímku se skokem ≥ 2,9× stáhne měsíc denních
+  cen z Yahoo chart (bez e-mailu, nejvýš 30 dotazů za běh). Nové dny pak připojí k řadě i s objemem.
+- Rozhodnutí split × raketa dělá dál `unadjusted_split` podle skutečného objemu po skoku.
+- Ruční přehrání 1. 12.: z 10 skoků prošel jako raketa jen SLGL. Ostatních 9 zůstalo vyřazeno jako zpětné splity.
+- `cli rakety`: řádek „Skoky bez objemu (záloha)“.
+- Test: `test_big_jump_from_backup_snapshot_gets_volume_from_yahoo_then_split_check_decides`.
+- Provoz: 1. 12. se během běhu vyměnil kontejner. Pracovní DB a cache tržních dat (data/) zmizely spolu s neuloženými
+  záznamy dne.
+  - DB jsem obnovil ze state/, cache se stahuje znovu.
+  - Ztracené použití e-mailu (35×) jsem zapsal zpětně s poznámkou.
+
+---
+
 ## 2026-11-30 · v0.17.29 — N-27 ve stínu: text formuláře 25 a 8-K 3.01 u příznaků korporátní akce (experiment týdne)
 
 Důvod: N-23 pozastavuje každý pohyb s formulářem 25 nebo 8-K 3.01 v okně. Živě od 10. 11. bylo správně jen 1 ze 7

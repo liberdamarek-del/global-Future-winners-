@@ -384,6 +384,9 @@ def cmd_rakety(args) -> int:
     snap = {"stav": "VYPNUTO"} if args.bez_snimku else diary.take_snapshot(cconn, reference=reference, log=log)
     snap = diary.with_fallback(cconn, snap, reference, log=log)          # N-25: záloha z Yahoo spark při výpadku
     print("Snímek trhu:", snap)
+    jumps = diary.refresh_big_jumps(cconn, log=log)   # v0.17.30: skok ≥ 2,9× ze zálohy bez objemu → objem z Yahoo
+    if jumps.get("skoku"):
+        print("Skoky bez objemu (záloha):", jumps)
     found, stats = diary.scan(cconn)
     new = diary.record_new(conn, found, today=date.today(), auto=None if args.bez_zprav else news.explain_event,
                            top_auto=args.zpravy, log=log)
