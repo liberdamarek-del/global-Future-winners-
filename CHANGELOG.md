@@ -21,6 +21,12 @@ vynechalo dalších 9 skoků (BFRG, CHAI, GDHG, LAB, MTEN, NIVF, SNTI, VBIO, WHL
   záznamy dne.
   - DB jsem obnovil ze state/, cache se stahuje znovu.
   - Ztracené použití e-mailu (35×) jsem zapsal zpětně s poznámkou.
+  - Problém: screener Nasdaq je od listopadu 403, takže seznam amerických firem (≈ 5 400) z nové cache zmizel. Stáhne
+    se jen 7 218 zahraničních symbolů.
+  - Proto `radar-denni.yml` nově umí jednorázově uložit cache dat GitHubu (`data/market_cache.db`,
+    `data/cache_kauzalni.pkl`) jako artefakt `radar-market-cache`, jen když je v repozitáři soubor
+    `provoz/export_cache`. Cache GitHubu přes REST API stáhnout nejde, artefakt ano.
+  - Po stažení se soubor smaže. Workflow se ručně nespouští, počká se na plánovaný běh.
 
 ---
 

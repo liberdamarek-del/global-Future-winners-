@@ -161,6 +161,18 @@ jobs:
             data/market_cache.db
             data/cache_kauzalni.pkl
           key: radar-data-${{ github.run_id }}
+      # Obnova po ztrátě kontejneru Claude (1. 12. 2026): cache se přes REST API stáhnout nedá, artefakt ano. Jen když
+      # v repozitáři je soubor provoz/export_cache (jednorázově; po stažení se soubor smaže). Data jsou veřejná (ceny, SEC).
+      - name: Kopie cache dat jako artefakt (jen se souborem provoz/export_cache)
+        if: always() && hashFiles('provoz/export_cache') != '' && hashFiles('data/market_cache.db') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: radar-market-cache
+          path: |
+            data/market_cache.db
+            data/cache_kauzalni.pkl
+          retention-days: 2
+          if-no-files-found: ignore
       - name: Značka hotového běhu
         if: steps.kontrola.outcome == 'success' && needs.plan.outputs.hotovo != 'true'
         run: mkdir -p .znacka && date -u > .znacka/hotovo
