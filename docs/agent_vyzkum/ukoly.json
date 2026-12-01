@@ -190,6 +190,16 @@
    "stav": "OTEVRENO",
    "poznamka": null,
    "zdroj": "reporty/2026-11-30.md"
+  },
+  {
+   "id": "U-20",
+   "zadano": "2026-12-01",
+   "termin": "2026-12-03",
+   "popis": "Obnova po výměně kontejneru: stáhnout artefakt radar-market-cache z plánovaného denního běhu GitHubu, nahradit data/market_cache.db a cache_kauzalni.pkl, smazat provoz/export_cache, spustit deník a znovu zapsat ověřené příčiny SLGL (6-K 30. 11., fáze 3) a SMMT (8-K 30. 11., HARMONi-3)",
+   "hotovo_kdyz": "deník najde SLGL a SMMT, příčiny OVĚŘENO zapsané s URL, provoz/export_cache smazán; jinak zapsat, proč obnova nešla, a navrhnout náhradní seznam US firem",
+   "stav": "OTEVRENO",
+   "poznamka": null,
+   "zdroj": "reporty/2026-12-01.md"
   }
  ]
 }
