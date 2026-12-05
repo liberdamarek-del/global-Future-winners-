@@ -1,0 +1,87 @@
+Databáze vytvořena a obnovena ze /home/runner/work/global-Future-winners-/global-Future-winners-/state: /home/runner/work/global-Future-winners-/global-Future-winners-/data/stockradar.db
+Ceny (Yahoo): 171/171 symbolů, chyb 0; SPY 1 dní staré
+Seznam firem: USA (Nasdaq screener) 5864, Austrálie (ASX) 2061, Japonsko (JPX) 3701, Wikipedia: FTSE 100 100, Wikipedia: FTSE 250 250, Wikipedia: DAX 40, Wikipedia: MDAX 50, Wikipedia: SDAX 0, Wikipedia: TecDAX 0, Wikipedia: CAC 40 40, Wikipedia: AEX 25, Wikipedia: SMI 20, Wikipedia: OMXS30 30, Wikipedia: OMXC25 25, Wikipedia: OMXH25 25, Wikipedia: OBX 25, Wikipedia: FTSE MIB 40, Wikipedia: IBEX 35 35, Wikipedia: S&P/TSX 60 60, Wikipedia: S&P/TSX Composite 220, Wikipedia: Hang Seng 85, Wikipedia: NIFTY 50 50, Wikipedia: NIFTY Next 50 50, Wikipedia: Straits Times 30, Wikipedia: TA-35 35, Wikipedia: KOSPI 200 199, Wikipedia: Ibovespa 88
+  Ke stažení: 13132 symbolů (3 vlákna, 3.0/s)
+  250/13132 hotovo, OK 250, chyb 0, 3.01/s
+  500/13132 hotovo, OK 500, chyb 0, 3.00/s
+  750/13132 hotovo, OK 750, chyb 0, 3.00/s
+  1000/13132 hotovo, OK 1000, chyb 0, 3.00/s
+  1250/13132 hotovo, OK 1248, chyb 2, 3.00/s
+  1500/13132 hotovo, OK 1498, chyb 2, 3.00/s
+  1750/13132 hotovo, OK 1747, chyb 3, 3.00/s
+  2000/13132 hotovo, OK 1997, chyb 3, 3.00/s
+  2250/13132 hotovo, OK 2246, chyb 4, 3.00/s
+  2500/13132 hotovo, OK 2495, chyb 5, 3.00/s
+  2750/13132 hotovo, OK 2743, chyb 7, 3.00/s
+  3000/13132 hotovo, OK 2991, chyb 9, 3.00/s
+  3250/13132 hotovo, OK 3239, chyb 11, 3.00/s
+  3500/13132 hotovo, OK 3487, chyb 13, 3.00/s
+  3750/13132 hotovo, OK 3737, chyb 13, 3.00/s
+  4000/13132 hotovo, OK 3986, chyb 14, 3.00/s
+  4250/13132 hotovo, OK 4232, chyb 18, 3.00/s
+  4500/13132 hotovo, OK 4482, chyb 18, 3.00/s
+  4750/13132 hotovo, OK 4731, chyb 19, 3.00/s
+  5000/13132 hotovo, OK 4981, chyb 19, 3.00/s
+  5250/13132 hotovo, OK 5231, chyb 19, 3.00/s
+  5500/13132 hotovo, OK 5478, chyb 22, 3.00/s
+  5750/13132 hotovo, OK 5725, chyb 25, 3.00/s
+  6000/13132 hotovo, OK 5975, chyb 25, 3.00/s
+  6250/13132 hotovo, OK 6223, chyb 27, 3.00/s
+  6500/13132 hotovo, OK 6472, chyb 28, 3.00/s
+  6750/13132 hotovo, OK 6720, chyb 30, 3.00/s
+  7000/13132 hotovo, OK 6970, chyb 30, 3.00/s
+  7250/13132 hotovo, OK 7219, chyb 31, 3.00/s
+  7500/13132 hotovo, OK 7469, chyb 31, 3.00/s
+  7750/13132 hotovo, OK 7718, chyb 32, 3.00/s
+  8000/13132 hotovo, OK 7967, chyb 33, 3.00/s
+  8250/13132 hotovo, OK 8214, chyb 36, 3.00/s
+  8500/13132 hotovo, OK 8462, chyb 38, 3.00/s
+  8750/13132 hotovo, OK 8704, chyb 46, 3.00/s
+  9000/13132 hotovo, OK 8936, chyb 64, 3.00/s
+  9250/13132 hotovo, OK 9175, chyb 75, 3.00/s
+  9500/13132 hotovo, OK 9411, chyb 89, 3.00/s
+  9750/13132 hotovo, OK 9651, chyb 99, 3.00/s
+  10000/13132 hotovo, OK 9895, chyb 105, 3.00/s
+  10250/13132 hotovo, OK 10132, chyb 118, 3.00/s
+  10500/13132 hotovo, OK 10373, chyb 127, 3.00/s
+  10750/13132 hotovo, OK 10600, chyb 150, 3.00/s
+  11000/13132 hotovo, OK 10841, chyb 159, 3.00/s
+  11250/13132 hotovo, OK 11086, chyb 164, 3.00/s
+  11500/13132 hotovo, OK 11327, chyb 173, 3.00/s
+  11750/13132 hotovo, OK 11563, chyb 187, 3.00/s
+  12000/13132 hotovo, OK 11808, chyb 192, 3.00/s
+  12250/13132 hotovo, OK 12056, chyb 194, 3.00/s
+  12500/13132 hotovo, OK 12306, chyb 194, 3.00/s
+  12750/13132 hotovo, OK 12554, chyb 196, 3.00/s
+  13000/13132 hotovo, OK 12801, chyb 199, 3.00/s
+  13132/13132 hotovo, OK 12932, chyb 200, 3.00/s
+Stahování cen: {'requested': 13132, 'ok': 12932, 'errors': 200}
+SEC EDGAR: {'tickeru': 10341, 'frames': {'dotazu': 12, 'chyb': 0}, 'index': {'dotazu': 1, 'filingu': 26835}, 'rocni': {'dotazu': 1}, 'stav': 'DONE'}
+  ClinicalTrials.gov: 18797 studií fáze 2/3
+ClinicalTrials.gov: {'studii': 18797, 'sponzoru': 4371, 'sparovano': 584, 'stav': 'DONE'}
+GLOBAL DISCOVERY …
+  Načteno 12343 firem s ≥ 250 dny historie
+  Události: W1_30 18962, M1_50 10436, M3_50 12896, M6_100 4106
+  W1_30: AUC test 0.902437880692412, směrová výhoda False, asymetrie {'top1': {'rakety': 0.04202, 'propady': 0.04416, 'prumer': 0.00102, 'median': -0.01111}, 'lift_top1': 4.52, 'top5': {'rakety': 0.03704, 'propady': 0.04046, 'prumer': 0.00048, 'median': -0.01143}, 'lift_top5': 3.99, 'top10': {'rakety': 0.03433, 'propady': 0.03469, 'prumer': 0.00374, 'median': -0.00673}, 'lift_top10': 3.7, 'smerova_vyhoda': False, 'smer': 'ani asymetrie (raketa minus propad) nedává směrovou výhodu — kandidáti jen ke sledování'}
+  M3_50: AUC test 0.8673046036117129, směrová výhoda False, asymetrie {'top1': {'rakety': 0.17657, 'propady': 0.19854, 'prumer': 0.02768, 'median': -0.04429}, 'lift_top1': 2.0, 'top5': {'rakety': 0.17976, 'propady': 0.16642, 'prumer': 0.05097, 'median': -0.01009}, 'lift_top5': 2.04, 'top10': {'rakety': 0.15992, 'propady': 0.14259, 'prumer': 0.05595, 'median': 0.00229}, 'lift_top10': 1.81, 'smerova_vyhoda': False, 'smer': 'ani asymetrie (raketa minus propad) nedává směrovou výhodu — kandidáti jen ke sledování'}
+  Fundamenty SEC: 5481 firem s CIK, klinické studie u 497 firem
+  panel 2022-05-13: 3 vzorků
+  panel 2023-02-17: 46646 vzorků
+  panel 2023-11-24: 98168 vzorků
+  panel 2024-08-30: 151774 vzorků
+  panel 2025-06-06: 206616 vzorků
+  panel 2026-03-13: 305938 vzorků
+  Panel: 395488 vzorků, trénink 173178, test 125738
+  Stabilita 2024-01-01..2024-06-30: raketa 0.4571 vs 0.1013, propad 0.3943
+  Stabilita 2025-01-01..2025-06-30: raketa 0.5789 vs 0.1686, propad 0.3407
+  Test: AUC 0.7317 (jen cena 0.7298), řazení vydrzi (vybráno na validaci), směrová výhoda False
+  Příčiny z titulků: 120 událostí
+XTB: 20 dotazů na xtb.com, 5 z cache, chyb 0
+Běh #14: 12343 firem, 61 zemí, 375 oborů, rakety {'W1_30': 18962, 'M1_50': 10436, 'M3_50': 12896, 'M6_100': 4106}, titulků 757
+Do ledgeru zapsáno 0 kandidátů (týden/3 měsíce) a 8 predikcí raket na 6 měsíců.
+  ! W1_30: model nemá směrovou výhodu v testu mimo vzorek — kandidáti do ledgeru nezapsáni (je lepší nemít tip než slabý tip, §36).
+  ! M3_50: model nemá směrovou výhodu v testu mimo vzorek — kandidáti do ledgeru nezapsáni (je lepší nemít tip než slabý tip, §36).
+  ! Model raket nemá v testu jasnou směrovou výhodu — predikce jsou zapsané jako WATCH (sledovat), aby se jejich přesnost měřila v ledgeru.
+Centrum: 954 firem (příležitost 283, riziko 21, rozpor 9), záznam OK #389, web 134 kB
+E-mail dnes: 21× — data.sec.gov 19×, www.sec.gov 2×
+Data pro web se obnoví při příštím `update`.
