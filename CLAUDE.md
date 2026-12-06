@@ -1,5 +1,7 @@
 # Pokyny pro každou novou session (§56, §63, §71)
 
+> **2026-12-06: RADAR VYPNUT rozhodnutím uživatele** („Vypni global radar Stock … Zastav to“). Naplánované rutiny Claude i workflow na GitHubu jsou vypnuté, `data/kontakt.txt` smazán. Nic nespouštěj, nestahuj, nedotazuj weby ani SEC a e-mail nepoužívej, dokud to uživatel výslovně znovu nepovolí.
+
 Projekt: Global Future Winners / Stock Radar. Specifikace: `docs/MASTER_PROMPT.md` (radar katalyzátorů) a
 `docs/MASTER_PROMPT_GROWTH_ENGINE.md` (globální objevování vítězů, vzorů a sektorů). Uživatel komunikuje česky.
 Webový přehled: artifact v `web/dashboard.json` (stránka `web/index.html`, data v jeho db dokumentech `stav/*`).

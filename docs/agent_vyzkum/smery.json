@@ -1,5 +1,5 @@
 {
- "aktualizovano": "2026-12-01",
+ "aktualizovano": "2026-12-06",
  "pravidlo": "hlavní směr = nejvyšší priorita, průzkumný = nejméně běhů; 3 prázdné běhy po sobě → priorita / 2 a stav UTLUMENY; nové zjištění s návrhem → priorita + 0,1 (max 1)",
  "smery": [
   {
@@ -37,9 +37,9 @@
    "nazev": "Učení ze zpětné vazby a alokace pozornosti (bandity, online učení)",
    "proc_pro_nas": "váhy rolí jsou pevné pravidlo (t/4); který modul / kandidáta ručně zkoumat se rozhoduje ad hoc",
    "priorita": 1.0,
-   "behu": 9,
+   "behu": 10,
    "prazdnych_behu_po_sobe": 0,
-   "posledni_beh": "2026-11-29",
+   "posledni_beh": "2026-12-06",
    "stav": "AKTIVNI"
   },
   {
@@ -77,9 +77,9 @@
    "nazev": "Hodnocení agentů (evals, metriky procesu)",
    "proc_pro_nas": "chybí objektivní měření kvality běhů (chyby nalezené diag, čas opravy, podíl ověřených důkazů) pro srovnání verzí",
    "priorita": 0.8,
-   "behu": 9,
+   "behu": 10,
    "prazdnych_behu_po_sobe": 0,
-   "posledni_beh": "2026-11-28",
+   "posledni_beh": "2026-12-06",
    "stav": "AKTIVNI"
   }
  ]

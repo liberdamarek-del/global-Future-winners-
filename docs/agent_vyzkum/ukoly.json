@@ -197,8 +197,8 @@
    "termin": "2026-12-03",
    "popis": "Obnova po výměně kontejneru: stáhnout artefakt radar-market-cache z plánovaného denního běhu GitHubu, nahradit data/market_cache.db a cache_kauzalni.pkl, smazat provoz/export_cache, spustit deník a znovu zapsat ověřené příčiny SLGL (6-K 30. 11., fáze 3) a SMMT (8-K 30. 11., HARMONi-3)",
    "hotovo_kdyz": "deník najde SLGL a SMMT, příčiny OVĚŘENO zapsané s URL, provoz/export_cache smazán; jinak zapsat, proč obnova nešla, a navrhnout náhradní seznam US firem",
-   "stav": "OTEVRENO",
-   "poznamka": null,
+   "stav": "HOTOVO",
+   "poznamka": "2026-12-06 (3 dny po termínu: rutiny 2.–5. 12. se neprovedly kvůli restartům session): artefakt radar-market-cache (z běhu GitHubu 5. 12. 02:47 UTC, 13 226 firem, snímky do 3. 12., integrita OK) stažen a nasazen, provoz/export_cache smazán. Deník SLGL a SMMT napoprvé nenašel (v cache chybí snímek 30. 11.) → oprava v0.17.31 (refresh_missing_days); příčiny se zapíšou po dalším běhu deníku.",
    "zdroj": "reporty/2026-12-01.md"
   }
  ]

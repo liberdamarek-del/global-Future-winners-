@@ -1,5 +1,7 @@
 # PROJECT_STATE — zdroj pravdy projektu (§48)
 
+> **2026-12-06: projekt VYPNUT na pokyn uživatele.** Zastaveny běžící výpočty, vypnuty 3 naplánované rutiny (denní, výzkum, týdenní) a 4 workflow na GitHubu; smazán `data/kontakt.txt`. E-mail 6. 12. před vypnutím: 70× (data.sec.gov 66×, www.sec.gov 4×). Secret `STOCKRADAR_CONTACT_EMAIL` na GitHubu zůstává (proxy nedovolí smazat), nic ho nepoužívá. Rozpracované (neukončené): týdenní běh 5. 12., validace N-38 (U-16), report výzkumu 6. 12.
+
 **Aktualizováno:** 2026-12-06 · **Verze:** v0.17.31 · **Schema DB:** v14 · **Audit:** [docs/AUDIT_2026-10-03.md](docs/AUDIT_2026-10-03.md) · **Smart money:** [docs/SMART_MONEY_2026-10-05.md](docs/SMART_MONEY_2026-10-05.md) · **Signály 14 dní / 1 měsíc + žebříček:** [docs/SIGNALS_2026-10-05.md](docs/SIGNALS_2026-10-05.md) · **Kauzální radar + 6 měsíců:** [docs/CAUSAL_2026-10-06.md](docs/CAUSAL_2026-10-06.md) · **Architektura a propojení:** [docs/ARCHITEKTURA_2026-10-07.md](docs/ARCHITEKTURA_2026-10-07.md) · **Výzkumný deník:** [docs/VYZKUM.md](docs/VYZKUM.md)
 **Specifikace:** [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) + [docs/MASTER_PROMPT_GROWTH_ENGINE.md](docs/MASTER_PROMPT_GROWTH_ENGINE.md) · **Web:** viz [web/dashboard.json](web/dashboard.json)
 
