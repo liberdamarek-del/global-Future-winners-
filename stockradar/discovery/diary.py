@@ -253,6 +253,80 @@ def refresh_big_jumps(cache_conn, *, fetch=None, limit: int = JUMP_REFRESH_LIMIT
     return out
 
 
+GAP_WINDOW = 31           # dní zpět od posledního snímku, kde se hledá chybějící den mezi snímky
+
+
+def refresh_missing_days(cache_conn, *, fetch=None, limit: int = JUMP_REFRESH_LIMIT, pause: float = 0.3,
+                         window: int = GAP_WINDOW, log=print) -> dict:
+    """v0.17.31: když mezi dvěma snímky chybí obchodní den (plánovaný běh GitHubu se 30. 11. a 2. 12. 2026 nespustil),
+    „předchozí závěr“ dalšího snímku nesedí na poslední uloženou cenu a merge_series celou řadu vyřadí jako možný split.
+    Tak deník po obnově cache minul obě největší rakety 30. 11. (SLGL +254 %, SMMT +92 %, obě výsledky fáze 3).
+    U symbolů s takovým nesouladem (jen ze snímků, bez načítání všech řad) se stáhne měsíc denních cen z Yahoo chart.
+    Nové dny se připojí jen při dvojím potvrzení: (a) Yahoo za poslední uložený den sedí na uloženou cenu (žádná úprava
+    o split mezi zdroji) a (b) Yahoo den před snímkem sedí na jeho „předchozí závěr“ (nesoulad vysvětlí chybějící den).
+    Jinak zůstane symbol vynechaný jako dřív (skutečný split nebo jiná chyba dat)."""
+    import time
+    from stockradar.sources import yahoo
+    fetch = fetch or (lambda sym: yahoo.fetch_chart(sym, "1mo"))
+    cache_conn.executescript(SNAP_SCHEMA)
+    last = cache_conn.execute("SELECT MAX(day) FROM nasdaq_snap").fetchone()[0]
+    out = {"stav": "OK", "nesouladu": 0, "doplneno": 0, "nepotvrzeno": 0, "chyb": 0, "zbyva": 0}
+    if not last:
+        return {**out, "stav": "BEZ SNÍMKU"}
+    since = (date.fromisoformat(last) - timedelta(days=window)).isoformat()
+    prev_row: dict[str, tuple] = {}
+    cand: dict[str, list] = {}                        # symbol → snímky, jejichž předchozí závěr nesedí na předchozí snímek
+    mcap: dict[str, float] = {}
+    for sym, day, close, prev, cap in cache_conn.execute(
+            "SELECT symbol, day, close, prev_close, mcap FROM nasdaq_snap WHERE day >= ? ORDER BY symbol, day", (since,)):
+        p = prev_row.get(sym)
+        prev_row[sym] = (day, close)
+        mcap[sym] = cap or 0.0
+        if "." in sym or not p or not prev or not p[1] or p[1] <= 0:
+            continue
+        if abs(prev / p[1] - 1) > MAX_GAP:
+            cand.setdefault(sym, []).append((date.fromisoformat(day).toordinal(), prev))
+    # větší firmy dřív: při limitu dotazů nemají drobné tituly po zpětném splitu přednost před SMMT (8 mld. USD)
+    for sym, gaps in sorted(cand.items(), key=lambda kv: (-mcap.get(kv[0], 0.0), kv[0])):
+        bars = dcache.load_series(cache_conn, sym)
+        if bars is None or not bars.closes:
+            continue
+        after = [g for g in gaps if g[0] > bars.days[-1]]
+        if not after:
+            continue                                  # řada už dny snímků pokrývá → rozhodne kontrola téhož dne
+        sd, snap_prev = after[0]                      # první nesoulad po konci uložené řady (ten merge_series odmítne)
+        out["nesouladu"] += 1
+        if out["doplneno"] + out["nepotvrzeno"] + out["chyb"] >= limit:
+            out["zbyva"] += 1
+            continue
+        try:
+            q = fetch(sym)
+        except Exception as e:  # noqa: BLE001 — výpadek zdroje: symbol zůstane vynechaný jako dřív
+            out["chyb"] += 1
+            log(f"Chybějící den {sym}: Yahoo chart selhal ({str(e)[:60]})")
+            continue
+        ybars = [(date.fromisoformat(d).toordinal(), c, v) for d, c, v in q.bars if c]
+        end, end_close = bars.days[-1], bars.closes[-1]
+        same = [c for d, c, _ in ybars if d == end]
+        before = [c for d, c, _ in ybars if end < d < sd]
+        ok_old = bool(same) and end_close > 0 and abs(same[0] / end_close - 1) <= MAX_GAP
+        ok_gap = bool(before) and abs(before[-1] / snap_prev - 1) <= MAX_GAP
+        if pause:
+            time.sleep(pause)
+        if not (ok_old and ok_gap):
+            out["nepotvrzeno"] += 1
+            log(f"Chybějící den {sym}: Yahoo nepotvrdil (stará cena {'OK' if ok_old else 'nesedí'}, "
+                f"den před snímkem {'OK' if ok_gap else 'chybí / nesedí'}) → vynecháno jako dřív")
+            continue
+        new = [(date.fromordinal(d).isoformat(), c, v) for d, c, v in ybars if d > end]
+        old = [(date.fromordinal(d).isoformat(), c, v) for d, c, v in zip(bars.days, bars.closes, bars.volumes)]
+        dcache.store_series(cache_conn, sym, bars.currency, old + new,
+                            source="Yahoo Finance chart API (doplnění chybějícího dne)", fetched_at=to_iso(utcnow()))
+        out["doplneno"] += 1
+        log(f"Chybějící den {sym}: předchozí závěr {snap_prev:.4g} ≠ {end_close:.4g}, doplněno {len(new)} dní z Yahoo")
+    return out
+
+
 def fallback_snapshot(cache_conn, reference: dict, *, now: datetime | None = None, fetch=None, pause: float = SPARK_PAUSE,
                       min_gap: int = SPARK_MIN_GAP, log=print) -> dict:
     """Když screener Nasdaq odmítá dotazy nebo vrací zastaralé ceny (5.–11. 11. 2026), stáhnou se závěry posledních 5 dní

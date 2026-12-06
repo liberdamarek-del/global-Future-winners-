@@ -4,6 +4,28 @@ Formát: Datum · Verze · Soubor/modul · Změna · Důvod · Test · Výsledek
 
 ---
 
+## 2026-12-06 · v0.17.31 — Deník: chybějící den mezi snímky se doplní z Yahoo (SLGL a SMMT se po obnově cache ztrácely)
+
+Důvod: v cache obnovené z GitHubu (U-20) chybí snímky 30. 11. a 2. 12. (plánovaný běh GitHubu se ty dny nespustil).
+„Předchozí závěr“ snímku 1. 12. pak nesedí na poslední uloženou cenu z 27. 11. a `merge_series` vyřadí celou řadu jako
+možný split. Deník 6. 12. proto znovu minul obě největší rakety 30. 11.: SLGL (+254 %, fáze 3, 6-K 30. 11.) a SMMT
+(+92 %, HARMONi-3, 8-K 30. 11.).
+
+- `discovery/diary.refresh_missing_days`: nesoulad se hledá jen ve snímcích (předchozí závěr ≠ předchozí snímek o víc
+  než 25 %, okno 31 dní), bez načítání všech řad. Pro symboly, jejichž první nesoulad leží po konci uložené řady, stáhne
+  měsíc denních cen z Yahoo chart (bez e-mailu, nejvýš 30 dotazů za běh, větší firmy dřív).
+- Nové dny se připojí jen při dvojím potvrzení:
+  - Yahoo za poslední uložený den sedí na uloženou cenu, takže mezi zdroji není úprava o split;
+  - Yahoo den před snímkem sedí na jeho „předchozí závěr“, takže nesoulad vysvětlí chybějící den.
+  - Jinak zůstane symbol vynechaný jako dřív.
+- `cli rakety`: řádek „Chybějící den mezi snímky“, v deníku běhů `chybejici_den`.
+- Přehrání na kopii skutečné cache 6. 12.: 119 nesouladů, 30 dotazů. Doplněno 27 řad, 3 nepotvrzené (SNDK, LAB po
+  zpětném splitu, CIGL). Deník pak najde SLGL a SMMT (rakety), CADL (propad −60 % v chybějící den), CBIO, LAES, TRXB
+  a další; raket 166 → 175, propadů 127 → 130. Zbylých 89 nesouladů jsou převážně drobné tituly po zpětném splitu.
+- Test: `test_missing_snapshot_day_is_filled_from_yahoo_only_when_both_checks_confirm`.
+- Provoz: cache obnovena z artefaktu `radar-market-cache` (13 226 firem, snímky do 3. 12., kontrola integrity OK).
+  Soubor `provoz/export_cache` je smazaný.
+
 ## 2026-12-01 · v0.17.30 — Deník: skok ≥ 2,9× ze záložního snímku dostane objem z Yahoo (SLGL +254 % se ztrácel)
 
 Důvod: 30. 11. byl snímek trhu jen ze zálohy Yahoo spark (screener Nasdaq 403) a záloha nemá objem obchodů. Pojistka

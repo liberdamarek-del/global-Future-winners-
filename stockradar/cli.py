@@ -387,6 +387,9 @@ def cmd_rakety(args) -> int:
     jumps = diary.refresh_big_jumps(cconn, log=log)   # v0.17.30: skok ≥ 2,9× ze zálohy bez objemu → objem z Yahoo
     if jumps.get("skoku"):
         print("Skoky bez objemu (záloha):", jumps)
+    gaps = diary.refresh_missing_days(cconn, log=log)  # v0.17.31: chybějící den mezi snímky → ceny z Yahoo
+    if gaps.get("nesouladu"):
+        print("Chybějící den mezi snímky:", gaps)
     found, stats = diary.scan(cconn)
     new = diary.record_new(conn, found, today=date.today(), auto=None if args.bez_zprav else news.explain_event,
                            top_auto=args.zpravy, log=log)
@@ -428,7 +431,7 @@ def cmd_rakety(args) -> int:
           split=stats["split_nebo_chyba"], sec=sec_res.get("zapsano"), sec_dotazu=sec_res.get("dotazu"),
           vysledku=outc.get("zapsano"), prehled=brief.get("stav"), studie=bool(study),
           vyplaty_chyba_dat=payouts.get("chyba_dat"), pozastaveno=len(moves.paused_moves(conn)),
-          n27_dotazu=corp.get("dotazu"))
+          n27_dotazu=corp.get("dotazu"), chybejici_den=gaps.get("doplneno"))
     _refresh_hub(args, conn, cconn)
     _print_email_today(conn)
     return 0

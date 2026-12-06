@@ -278,3 +278,47 @@ def test_big_jump_from_backup_snapshot_gets_volume_from_yahoo_then_split_check_d
     assert dcache.load_series(cc, "REAL").volumes[-1] == 2_000_000.0 and len(dcache.load_series(cc, "REAL").days) == len(days) + 1
     found, stats = D.scan(cc)
     assert [r["symbol"] for r in found if r["smer"] > 0] == ["REAL"] and stats["split_nebo_chyba"] >= 1
+
+
+def test_missing_snapshot_day_is_filled_from_yahoo_only_when_both_checks_confirm():
+    """30. 11. 2026 chyběl snímek (plánovaný běh se nespustil) → u SLGL / SMMT „předchozí závěr“ 1. 12. nesedí na
+    27. 11. a merge_series je vyřadila jako možný split. Nově se chybějící den doplní z Yahoo, ale jen když Yahoo sedí
+    na starou cenu i na předchozí závěr snímku; řada upravená o split (SPLT) zůstane vynechaná."""
+    from types import SimpleNamespace
+    from stockradar.discovery import cache as dcache
+    cc = sqlite3.connect(":memory:")
+    cc.row_factory = sqlite3.Row
+    cc.executescript(dcache.SCHEMA)
+    cc.executescript(D.SNAP_SCHEMA)
+    start = date(2026, 10, 1).toordinal()
+    wd = [d for d in range(start, start + 70) if date.fromordinal(d).weekday() < 5]
+    days, missing, snap2 = wd[:45], wd[45], wd[46]          # snímek dne wd[44], pak chybí wd[45], snímek wd[46]
+    iso = lambda d: date.fromordinal(d).isoformat()
+    hist = [(iso(d), 50.0 + (i % 3) * 0.5, 50_000.0) for i, d in enumerate(days)]
+    for sym in ("REAL", "SPLT", "CALM"):
+        dcache.store_series(cc, sym, "USD", hist, source="test", fetched_at="2026-11-28T00:00:00Z")
+    ins = ("INSERT INTO nasdaq_snap (day, symbol, close, prev_close, volume, mcap, name, fetched_at)"
+           " VALUES (?, ?, ?, ?, ?, 1e8, ?, 'x')")
+    for sym in ("REAL", "SPLT", "CALM"):
+        cc.execute(ins, (iso(days[-1]), sym, hist[-1][1], hist[-2][1], 50_000.0, sym))
+    cc.execute(ins, (iso(snap2), "REAL", 200.0, 180.0, 1_500_000.0, "REAL"))     # 180 = závěr chybějícího dne
+    cc.execute(ins, (iso(snap2), "SPLT", 52.0, 510.0, 60_000.0, "SPLT"))        # zdroj přepočítal split 10:1
+    cc.execute(ins, (iso(snap2), "CALM", 51.0, 50.5, 50_000.0, "CALM"))
+    found, _ = D.scan(cc)
+    assert not [r for r in found if r["symbol"] == "REAL"]                       # dřív: raketa vynechána
+    calls = []
+
+    def fetch(sym):
+        calls.append(sym)
+        if sym == "REAL":
+            return SimpleNamespace(bars=hist[-5:] + [(iso(missing), 180.0, 2_600_000.0), (iso(snap2), 200.0, 1_500_000.0)])
+        return SimpleNamespace(bars=[(d, c * 10, v) for d, c, v in hist[-5:]] + [(iso(missing), 510.0, 70_000.0)])
+    res = D.refresh_missing_days(cc, fetch=fetch, pause=0, log=lambda m: None)
+    assert sorted(calls) == ["REAL", "SPLT"]                                     # CALM bez nesouladu → bez dotazu
+    assert res["nesouladu"] == 2 and res["doplneno"] == 1 and res["nepotvrzeno"] == 1
+    real = dcache.load_series(cc, "REAL")
+    assert list(real.days[-2:]) == [missing, snap2] and real.volumes[-2] == 2_600_000.0
+    assert dcache.load_series(cc, "SPLT").days[-1] == days[-1]                   # nepotvrzeno → beze změny
+    found, stats = D.scan(cc)
+    assert [r["symbol"] for r in found if r["smer"] > 0] == ["REAL"] and stats["split_nebo_chyba"] >= 1
+    assert D.refresh_missing_days(cc, fetch=fetch, pause=0, log=lambda m: None)["nesouladu"] == 1   # jen SPLT znovu
